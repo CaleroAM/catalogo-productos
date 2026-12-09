@@ -6,11 +6,11 @@ import { useTienda } from '../context/TiendaContext'
 import useFetch from '../hooks/useFetch'
 import { getProducto } from '../services/productos'
 import { precio, precioConDescuento, nombreCategoria } from '../utils/formato'
-import { Cargando, ErrorMensaje } from '../components/Estado'
+import { Cargando, ErrorMensaje, SinResultados } from '../components/Estado'
 
 export default function ProductDetail() {
   const { id } = useParams()
-  const { data: p, cargando, error } = useFetch(() => getProducto(id), [id])
+  const { data: p, cargando, error, reintentar } = useFetch(() => getProducto(id), [id])
   const [foto, setFoto] = useState(0)
   const { usuario } = useAuth()
   const { favoritos, carrito, dispatch } = useTienda()
@@ -18,7 +18,12 @@ export default function ProductDetail() {
   const [aviso, setAviso] = useState('')
 
   if (cargando) return <Cargando texto="Cargando producto..." />
-  if (error) return <ErrorMensaje error={error} />
+  if (error?.status === 404) {
+    return (
+      <SinResultados texto={<>Este producto no existe o ya no está disponible. <Link to="/catalogo" className="text-marca underline">Ver el catálogo</Link></>} />
+    )
+  }
+  if (error) return <ErrorMensaje error={error} onReintentar={reintentar} />
 
   const esFavorito = favoritos.some((f) => f.id === p.id)
   const enCarrito = carrito.find((i) => i.id === p.id)?.cantidad || 0

@@ -1,35 +1,37 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { loginSchema } from '../schemas/formularios'
+import Campo from '../components/Campo'
 
 export default function Login() {
   const { login, usuario } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const destino = location.state?.desde || '/perfil'
-  const [form, setForm] = useState({ username: '', password: '' })
-  const [error, setError] = useState('')
-  const [enviando, setEnviando] = useState(false)
+  const [errorServidor, setErrorServidor] = useState('')
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onTouched' })
 
   if (usuario) return <Navigate to={destino} replace />
 
-  const enviar = async (e) => {
-    e.preventDefault()
-    if (!form.username || !form.password) return setError('Escribe tu usuario y contraseña')
-    setEnviando(true)
-    setError('')
+  const enviar = async ({ username, password }) => {
+    setErrorServidor('')
     try {
-      await login(form.username.trim(), form.password)
+      await login(username, password)
       navigate(destino, { replace: true })
-    } catch {
-      setError('Usuario o contraseña incorrectos')
-    } finally {
-      setEnviando(false)
+    } catch (err) {
+      // el ApiError ya trae un mensaje entendible
+      setErrorServidor(err.status === 400 || err.status === 401 ? 'Usuario o contraseña incorrectos.' : err.message)
     }
   }
-
-  const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   return (
     <section className="mx-auto max-w-sm">
@@ -37,12 +39,12 @@ export default function Login() {
       {location.state?.desde && (
         <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">Necesitas iniciar sesión para ver esa página.</p>
       )}
-      <form onSubmit={enviar} className="mt-6 flex flex-col gap-3">
-        <input name="username" value={form.username} onChange={cambiar} placeholder="Usuario" autoComplete="username" className="rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-marca" />
-        <input name="password" type="password" value={form.password} onChange={cambiar} placeholder="Contraseña" autoComplete="current-password" className="rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-marca" />
-        {error && <p className="text-sm text-rose-600">{error}</p>}
-        <button disabled={enviando} className="flex items-center justify-center gap-2 rounded-xl bg-marca py-2.5 font-semibold text-white hover:bg-marca-oscuro disabled:opacity-50">
-          <LogIn size={18} /> {enviando ? 'Entrando...' : 'Entrar'}
+      <form onSubmit={handleSubmit(enviar)} noValidate className="mt-6 flex flex-col gap-4">
+        <Campo label="Usuario" registro={register('username')} error={errors.username} autoComplete="username" />
+        <Campo label="Contraseña" type="password" registro={register('password')} error={errors.password} autoComplete="current-password" />
+        {errorServidor && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">{errorServidor}</p>}
+        <button disabled={isSubmitting} className="flex items-center justify-center gap-2 rounded-xl bg-marca py-2.5 font-semibold text-white hover:bg-marca-oscuro disabled:opacity-50">
+          <LogIn size={18} /> {isSubmitting ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
       <p className="mt-6 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">

@@ -32,7 +32,7 @@ Cada entrega del proyecto vive en su propia rama:
 | 2 | `parte-2` | Proyecto con Vite, Tailwind y React Router; estructura de carpetas y layout |
 | 3 | `parte-3` | Conexión con el backend (DummyJSON): catálogo con búsqueda, categorías, orden, paginación y detalle |
 | 4 | `parte-4` | Inicio de sesión y rutas protegidas (perfil, favoritos y carrito) validadas también en el backend |
-| 5 | `parte-5` | — |
+| 5 | `parte-5` | Validaciones con Zod (formularios y respuestas de la API) y manejo de errores |
 | 6 | `parte-6` | — |
 | 7 | `parte-7` | — |
 | 8 | `parte-8` | — |
@@ -72,12 +72,27 @@ Uso **[DummyJSON](https://dummyjson.com/)** como backend: es una API REST gratui
 | Ruta | Pública |
 |------|---------|
 | `/`, `/catalogo`, `/producto/:id`, `/login` | ✅ |
-| `/perfil`, `/favoritos`, `/carrito` | 🔐 solo con sesión |
+| `/perfil`, `/favoritos`, `/carrito`, `/checkout` | 🔐 solo con sesión |
 
 - **Frontend:** `RutaProtegida` envuelve las rutas privadas. Si no hay sesión te manda a `/login` y después de entrar te regresa a donde ibas
 - **Backend:** el login (`POST /auth/login`) regresa un token JWT. Al abrir la app se valida con `GET /auth/me`; si ya expiró se renueva con el `refreshToken` y si no sirve se cierra la sesión. Los pedidos del perfil vienen de `GET /auth/carts/user/:id`, que sin token responde 401
 - La sesión vive en `AuthContext` y los favoritos/carrito de cada usuario en `TiendaContext`
 - Usuario de prueba de DummyJSON: `emilys` / `emilyspass`
+
+## Validaciones y errores
+
+**Zod** se usa en dos lados (`src/schemas/`):
+
+- **Formularios** (con React Hook Form + `zodResolver`): login, búsqueda y el formulario de compra (nombre solo letras, correo, teléfono de 10 dígitos, CP de 5 dígitos, método de pago y aceptar términos). Los errores salen debajo de cada campo
+- **Respuestas del backend**: `apiFetch` revisa con un esquema que los productos y categorías vengan como se esperan. Si no, lanza un error en vez de romper la pantalla
+
+**Manejo de errores:**
+
+- `ApiError` convierte los errores HTTP en mensajes entendibles (401 sesión expirada, 404 no encontrado, 5xx problema del servidor, sin internet...)
+- Los errores al cargar datos tienen botón de **Reintentar**
+- Producto que no existe → mensaje amigable en lugar de un error
+- `ErrorBoundary` atrapa errores de la interfaz para que la app no se quede en blanco
+- El login distingue entre datos incorrectos y problemas de conexión
 
 ## Cómo correrlo
 

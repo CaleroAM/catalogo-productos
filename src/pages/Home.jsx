@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard'
 import { Cargando, ErrorMensaje } from '../components/Estado'
 
 export default function Home() {
-  const { data, cargando, error } = useFetch(getDestacados, [])
+  const { data, cargando, error, reintentar } = useFetch(getDestacados, [])
 
   return (
     <>
@@ -23,7 +23,7 @@ export default function Home() {
         <h2 className="text-2xl font-bold">⭐ Los mejor calificados</h2>
         <div className="mt-4">
           {cargando && <Cargando />}
-          {error && <ErrorMensaje error={error} />}
+          {error && <ErrorMensaje error={error} onReintentar={reintentar} />}
           {data && (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {data.products.map((p) => <ProductCard key={p.id} producto={p} />)}

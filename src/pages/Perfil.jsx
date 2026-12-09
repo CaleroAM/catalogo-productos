@@ -28,7 +28,7 @@ export default function Perfil() {
 
       <h2 className="mt-10 text-xl font-semibold">Pedidos anteriores</h2>
       {pedidos.cargando && <Cargando />}
-      {pedidos.error && <ErrorMensaje error={pedidos.error} />}
+      {pedidos.error && <ErrorMensaje error={pedidos.error} onReintentar={pedidos.reintentar} />}
       {pedidos.data?.carts.length === 0 && <p className="mt-2 text-slate-500">Todavía no tienes pedidos.</p>}
       <div className="mt-4 space-y-4">
         {pedidos.data?.carts.map((c) => (

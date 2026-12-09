@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { busquedaSchema } from '../schemas/formularios'
 import { Search } from 'lucide-react'
 import useFetch from '../hooks/useFetch'
 import { getProductos, getCategorias, POR_PAGINA } from '../services/productos'
@@ -20,8 +22,9 @@ export default function Catalog() {
   const orden = params.get('orden') || ''
   const pagina = Number(params.get('pagina')) || 1
 
+  const [errorBusqueda, setErrorBusqueda] = useState('')
   const categorias = useFetch(getCategorias, [])
-  const { data, cargando, error } = useFetch(
+  const { data, cargando, error, reintentar } = useFetch(
     () => getProductos({ q, categoria, orden, pagina }),
     [q, categoria, orden, pagina]
   )
@@ -47,7 +50,10 @@ export default function Catalog() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            cambiar('q', new FormData(e.currentTarget).get('q').trim())
+            const resultado = busquedaSchema.safeParse({ q: new FormData(e.currentTarget).get('q') })
+            if (!resultado.success) return setErrorBusqueda(resultado.error.issues[0].message)
+            setErrorBusqueda('')
+            cambiar('q', resultado.data.q)
           }}
           className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 focus-within:border-marca"
         >
@@ -63,6 +69,9 @@ export default function Catalog() {
         </select>
       </div>
 
+      {errorBusqueda && <p className="mt-2 text-sm text-rose-600">{errorBusqueda}</p>}
+      {categorias.error && <p className="mt-2 text-sm text-amber-600">No se pudieron cargar las categorías.</p>}
+
       {data && !cargando && (
         <p className="mt-4 text-sm text-slate-500">
           {data.total} productos {q && <>para “{q}”</>}
@@ -71,7 +80,7 @@ export default function Catalog() {
 
       <div className="mt-4">
         {cargando && <Cargando texto="Cargando productos..." />}
-        {error && <ErrorMensaje error={error} />}
+        {error && <ErrorMensaje error={error} onReintentar={reintentar} />}
         {data && !cargando && data.products.length === 0 && <SinResultados />}
         {data && !cargando && data.products.length > 0 && (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">

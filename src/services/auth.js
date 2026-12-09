@@ -18,3 +18,14 @@ export const refrescarToken = (refreshToken) =>
 
 // ruta protegida del lado del backend: sin token responde 401
 export const getPedidos = (userId, token) => apiFetch(`/auth/carts/user/${userId}`, { token })
+
+// manda el pedido al backend (DummyJSON lo simula y regresa el carrito creado)
+export const crearPedido = (userId, carrito, token) =>
+  apiFetch('/auth/carts/add', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({
+      userId,
+      products: carrito.map((i) => ({ id: i.id, quantity: i.cantidad })),
+    }),
+  })

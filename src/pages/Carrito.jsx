@@ -42,7 +42,8 @@ export default function Carrito() {
         </ul>
         <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm">
           <p className="flex justify-between text-lg"><span>Total</span><b>{precio(total)}</b></p>
-          <button onClick={() => dispatch({ type: 'vaciar_carrito' })} className="mt-4 w-full rounded-xl border py-2 text-sm text-slate-600 hover:bg-slate-50">Vaciar carrito</button>
+          <Link to="/checkout" className="mt-4 block w-full rounded-xl bg-marca py-3 text-center font-semibold text-white hover:bg-marca-oscuro">Finalizar compra</Link>
+          <button onClick={() => dispatch({ type: 'vaciar_carrito' })} className="mt-2 w-full rounded-xl border py-2 text-sm text-slate-600 hover:bg-slate-50">Vaciar carrito</button>
         </aside>
       </div>
     </section>
