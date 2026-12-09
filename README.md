@@ -31,7 +31,7 @@ Cada entrega del proyecto vive en su propia rama:
 | 1 | `parte-1` | Definición del proyecto, acuerdos de trabajo y repo |
 | 2 | `parte-2` | Proyecto con Vite, Tailwind y React Router; estructura de carpetas y layout |
 | 3 | `parte-3` | Conexión con el backend (DummyJSON): catálogo con búsqueda, categorías, orden, paginación y detalle |
-| 4 | `parte-4` | — |
+| 4 | `parte-4` | Inicio de sesión y rutas protegidas (perfil, favoritos y carrito) validadas también en el backend |
 | 5 | `parte-5` | — |
 | 6 | `parte-6` | — |
 | 7 | `parte-7` | — |
@@ -66,6 +66,18 @@ Uso **[DummyJSON](https://dummyjson.com/)** como backend: es una API REST gratui
 | `GET /products/category/:slug` | Por categoría |
 | `GET /products/categories` | Lista de categorías |
 | `GET /products/:id` | Detalle |
+
+## Rutas protegidas
+
+| Ruta | Pública |
+|------|---------|
+| `/`, `/catalogo`, `/producto/:id`, `/login` | ✅ |
+| `/perfil`, `/favoritos`, `/carrito` | 🔐 solo con sesión |
+
+- **Frontend:** `RutaProtegida` envuelve las rutas privadas. Si no hay sesión te manda a `/login` y después de entrar te regresa a donde ibas
+- **Backend:** el login (`POST /auth/login`) regresa un token JWT. Al abrir la app se valida con `GET /auth/me`; si ya expiró se renueva con el `refreshToken` y si no sirve se cierra la sesión. Los pedidos del perfil vienen de `GET /auth/carts/user/:id`, que sin token responde 401
+- La sesión vive en `AuthContext` y los favoritos/carrito de cada usuario en `TiendaContext`
+- Usuario de prueba de DummyJSON: `emilys` / `emilyspass`
 
 ## Cómo correrlo
 
