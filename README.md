@@ -4,7 +4,7 @@ Proyecto final del Course Frontend de DEV.F.
 
 **Vitrina** es un catálogo de productos en línea donde puedes explorar productos por categoría, buscarlos, ver su detalle y guardar tus favoritos y un carrito cuando inicias sesión.
 
-🔗 **Demo:** _se agrega al desplegar en Vercel_
+🔗 **Demo:** https://catalogo-productos-eta.vercel.app
 
 ### Cómo probarla
 
@@ -120,7 +120,7 @@ pnpm dev
 - [x] Validaciones con Zod y manejo de errores
 - [x] Optimización con lazy, memo, useMemo y useCallback
 - [x] CI con GitHub Actions y configuración de Vercel
-- [ ] Link público en Vercel
+- [x] Link público en Vercel
 
 ## Forma de trabajo
 

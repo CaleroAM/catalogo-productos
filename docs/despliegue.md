@@ -1,5 +1,7 @@
 # Despliegue y CI/CD (parte 7)
 
+🔗 **App publicada:** https://catalogo-productos-eta.vercel.app
+
 ## Integración continua (CI) con GitHub Actions
 
 El archivo [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) corre en cada push a `main` o a las ramas `parte-*` y en cada pull request:
