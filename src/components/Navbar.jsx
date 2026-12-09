@@ -13,9 +13,8 @@ const claseLink = ({ isActive }) =>
 
 export default function Navbar() {
   const { usuario, logout } = useAuth()
-  const { carrito, favoritos } = useTienda()
+  const { piezas, favoritos } = useTienda()
   const navigate = useNavigate()
-  const piezas = carrito.reduce((t, i) => t + i.cantidad, 0)
 
   const salir = () => {
     logout()

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import * as authApi from '../services/auth'
 
 const AuthContext = createContext(null)
@@ -41,15 +41,16 @@ export function AuthProvider({ children }) {
       .finally(() => setVerificando(false))
   }, [logout])
 
-  const login = async (username, password) => {
+  const login = useCallback(async (username, password) => {
     const data = await authApi.login(username, password)
     guardar({ accessToken: data.accessToken, refreshToken: data.refreshToken })
     const completo = await authApi.getMe(data.accessToken)
     setUsuario(completo)
     return completo
-  }
+  }, [])
 
-  const value = { usuario, token: sesion?.accessToken, verificando, login, logout }
+  const token = sesion?.accessToken
+  const value = useMemo(() => ({ usuario, token, verificando, login, logout }), [usuario, token, verificando, login, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

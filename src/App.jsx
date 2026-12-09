@@ -1,18 +1,21 @@
+import { lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
-import Home from './pages/Home'
-import Catalog from './pages/Catalog'
-import ProductDetail from './pages/ProductDetail'
-import NotFound from './pages/NotFound'
-import Login from './pages/Login'
-import Perfil from './pages/Perfil'
-import Favoritos from './pages/Favoritos'
-import Carrito from './pages/Carrito'
 import RutaProtegida from './components/RutaProtegida'
 import ErrorBoundary from './components/ErrorBoundary'
-import Checkout from './pages/Checkout'
 import { AuthProvider } from './context/AuthContext'
 import { TiendaProvider } from './context/TiendaContext'
+
+// cada página se descarga hasta que la visitas (code splitting)
+const Home = lazy(() => import('./pages/Home'))
+const Catalog = lazy(() => import('./pages/Catalog'))
+const ProductDetail = lazy(() => import('./pages/ProductDetail'))
+const Login = lazy(() => import('./pages/Login'))
+const Perfil = lazy(() => import('./pages/Perfil'))
+const Favoritos = lazy(() => import('./pages/Favoritos'))
+const Carrito = lazy(() => import('./pages/Carrito'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
   return (

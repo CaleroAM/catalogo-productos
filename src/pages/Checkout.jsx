@@ -13,7 +13,7 @@ import { ErrorMensaje } from '../components/Estado'
 
 export default function Checkout() {
   const { usuario, token } = useAuth()
-  const { carrito, dispatch } = useTienda()
+  const { carrito, total, dispatch } = useTienda()
   const [pedido, setPedido] = useState(null)
   const [errorServidor, setErrorServidor] = useState(null)
 
@@ -47,8 +47,6 @@ export default function Checkout() {
   }
 
   if (carrito.length === 0) return <Navigate to="/carrito" replace />
-
-  const total = carrito.reduce((t, i) => t + precioConDescuento(i) * i.cantidad, 0)
 
   const enviar = async () => {
     setErrorServidor(null)

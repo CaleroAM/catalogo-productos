@@ -33,7 +33,7 @@ Cada entrega del proyecto vive en su propia rama:
 | 3 | `parte-3` | Conexión con el backend (DummyJSON): catálogo con búsqueda, categorías, orden, paginación y detalle |
 | 4 | `parte-4` | Inicio de sesión y rutas protegidas (perfil, favoritos y carrito) validadas también en el backend |
 | 5 | `parte-5` | Validaciones con Zod (formularios y respuestas de la API) y manejo de errores |
-| 6 | `parte-6` | — |
+| 6 | `parte-6` | Optimización: lazy loading de páginas, memo, useMemo, useCallback, búsqueda con debounce y caché ([detalles](docs/optimizacion.md)) |
 | 7 | `parte-7` | — |
 | 8 | `parte-8` | — |
 

@@ -13,7 +13,7 @@ export default function ProductDetail() {
   const { data: p, cargando, error, reintentar } = useFetch(() => getProducto(id), [id])
   const [foto, setFoto] = useState(0)
   const { usuario } = useAuth()
-  const { favoritos, carrito, dispatch } = useTienda()
+  const { idsFavoritos, carrito, dispatch } = useTienda()
   const navigate = useNavigate()
   const [aviso, setAviso] = useState('')
 
@@ -25,7 +25,7 @@ export default function ProductDetail() {
   }
   if (error) return <ErrorMensaje error={error} onReintentar={reintentar} />
 
-  const esFavorito = favoritos.some((f) => f.id === p.id)
+  const esFavorito = idsFavoritos.has(p.id)
   const enCarrito = carrito.find((i) => i.id === p.id)?.cantidad || 0
 
   // favoritos y carrito son solo para usuarios con sesión

@@ -1,8 +1,10 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { precio, precioConDescuento } from '../utils/formato'
 
-export default function ProductCard({ producto }) {
+// memo: si el producto no cambia, la tarjeta no se vuelve a renderizar
+function ProductCard({ producto }) {
   const conDescuento = producto.discountPercentage >= 5
 
   return (
@@ -34,3 +36,5 @@ export default function ProductCard({ producto }) {
     </Link>
   )
 }
+
+export default memo(ProductCard)

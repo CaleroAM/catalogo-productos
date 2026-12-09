@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useReducer } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
+import { precioConDescuento } from '../utils/formato'
 import { useAuth } from './AuthContext'
 
 // favoritos y carrito de cada usuario (se guardan por id de usuario)
@@ -52,7 +53,19 @@ export function TiendaProvider({ children }) {
     if (usuario) localStorage.setItem(clave(usuario.id), JSON.stringify(state))
   }, [state, usuario])
 
-  return <TiendaContext.Provider value={{ ...state, dispatch }}>{children}</TiendaContext.Provider>
+  // los totales solo se recalculan cuando cambia el carrito
+  const resumen = useMemo(
+    () => ({
+      piezas: state.carrito.reduce((t, i) => t + i.cantidad, 0),
+      total: state.carrito.reduce((t, i) => t + precioConDescuento(i) * i.cantidad, 0),
+    }),
+    [state.carrito]
+  )
+  const idsFavoritos = useMemo(() => new Set(state.favoritos.map((f) => f.id)), [state.favoritos])
+
+  // el objeto del contexto solo cambia si cambia algo de adentro
+  const value = useMemo(() => ({ ...state, ...resumen, idsFavoritos, dispatch }), [state, resumen, idsFavoritos])
+  return <TiendaContext.Provider value={value}>{children}</TiendaContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

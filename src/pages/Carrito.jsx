@@ -5,8 +5,7 @@ import { precio, precioConDescuento } from '../utils/formato'
 import { SinResultados } from '../components/Estado'
 
 export default function Carrito() {
-  const { carrito, dispatch } = useTienda()
-  const total = carrito.reduce((t, i) => t + precioConDescuento(i) * i.cantidad, 0)
+  const { carrito, total, dispatch } = useTienda()
   const cambiar = (id, cantidad) => dispatch({ type: 'cambiar_cantidad', payload: { id, cantidad } })
 
   if (carrito.length === 0) {

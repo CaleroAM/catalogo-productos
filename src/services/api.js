@@ -18,7 +18,26 @@ const MENSAJES = {
   429: 'Hiciste demasiadas peticiones, espera un momento.',
 }
 
-export async function apiFetch(ruta, { token, schema, ...opciones } = {}) {
+// caché en memoria para GET públicos: si regresas a una página no se vuelve a pedir.
+// Guardo la promesa (no solo el resultado) para que si dos componentes piden
+// lo mismo al mismo tiempo se haga una sola petición.
+const cache = new Map()
+const DURACION_CACHE = 5 * 60 * 1000 // 5 minutos
+
+export function apiFetch(ruta, opciones = {}) {
+  const usarCache = !opciones.method && !opciones.token
+  if (!usarCache) return pedir(ruta, opciones)
+
+  const guardado = cache.get(ruta)
+  if (guardado && Date.now() - guardado.hora < DURACION_CACHE) return guardado.promesa
+
+  const promesa = pedir(ruta, opciones)
+  cache.set(ruta, { promesa, hora: Date.now() })
+  promesa.catch(() => cache.delete(ruta)) // los errores no se guardan, así "Reintentar" sí vuelve a pedir
+  return promesa
+}
+
+async function pedir(ruta, { token, schema, ...opciones }) {
   let res
   try {
     res = await fetch(`${API_URL}${ruta}`, {

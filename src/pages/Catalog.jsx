@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import useDebounce from '../hooks/useDebounce'
 import { useSearchParams } from 'react-router-dom'
 import { busquedaSchema } from '../schemas/formularios'
 import { Search } from 'lucide-react'
@@ -22,25 +23,38 @@ export default function Catalog() {
   const orden = params.get('orden') || ''
   const pagina = Number(params.get('pagina')) || 1
 
-  const [errorBusqueda, setErrorBusqueda] = useState('')
   const categorias = useFetch(getCategorias, [])
   const { data, cargando, error, reintentar } = useFetch(
     () => getProductos({ q, categoria, orden, pagina }),
     [q, categoria, orden, pagina]
   )
 
-  const cambiar = (clave, valor) => {
-    const nuevos = new URLSearchParams(params)
-    if (valor) nuevos.set(clave, valor)
-    else nuevos.delete(clave)
-    if (clave !== 'pagina') nuevos.delete('pagina')
-    // la API no deja buscar y filtrar por categoría al mismo tiempo
-    if (clave === 'q' && valor) nuevos.delete('categoria')
-    if (clave === 'categoria' && valor) nuevos.delete('q')
-    setParams(nuevos)
-  }
+  // useCallback: la función no se crea de nuevo en cada render
+  const cambiar = useCallback((clave, valor) => {
+    setParams((actuales) => {
+      const nuevos = new URLSearchParams(actuales)
+      if (valor) nuevos.set(clave, valor)
+      else nuevos.delete(clave)
+      if (clave !== 'pagina') nuevos.delete('pagina')
+      // la API no deja buscar y filtrar por categoría al mismo tiempo
+      if (clave === 'q' && valor) nuevos.delete('categoria')
+      if (clave === 'categoria' && valor) nuevos.delete('q')
+      return nuevos
+    })
+  }, [setParams])
 
-  const totalPaginas = data ? Math.ceil(data.total / POR_PAGINA) : 1
+  // búsqueda mientras escribes, pero solo pide a la API cuando dejas de teclear
+  const [texto, setTexto] = useState(q)
+  const textoDebounced = useDebounce(texto, 400)
+  // la validación con Zod se calcula al vuelo, no necesita su propio estado
+  const validacion = useMemo(() => busquedaSchema.safeParse({ q: textoDebounced }), [textoDebounced])
+  const errorBusqueda = validacion.success ? '' : validacion.error.issues[0].message
+  useEffect(() => {
+    if (validacion.success && validacion.data.q !== q) cambiar('q', validacion.data.q)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [validacion])
+
+  const totalPaginas = useMemo(() => (data ? Math.ceil(data.total / POR_PAGINA) : 1), [data])
 
   return (
     <section>
@@ -48,19 +62,13 @@ export default function Catalog() {
 
       <div className="mt-6 grid gap-3 md:grid-cols-[1fr_220px_220px]">
         <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            const resultado = busquedaSchema.safeParse({ q: new FormData(e.currentTarget).get('q') })
-            if (!resultado.success) return setErrorBusqueda(resultado.error.issues[0].message)
-            setErrorBusqueda('')
-            cambiar('q', resultado.data.q)
-          }}
+          onSubmit={(e) => e.preventDefault()}
           className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 focus-within:border-marca"
         >
           <Search size={18} className="text-slate-400" />
-          <input key={q} name="q" defaultValue={q} placeholder="Buscar productos..." className="flex-1 py-2.5 outline-none" />
+          <input name="q" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar productos..." className="flex-1 py-2.5 outline-none" />
         </form>
-        <select value={categoria} onChange={(e) => cambiar('categoria', e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+        <select value={categoria} onChange={(e) => { if (e.target.value) setTexto(''); cambiar('categoria', e.target.value) }} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5">
           <option value="">Todas las categorías</option>
           {categorias.data?.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
