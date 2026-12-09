@@ -29,13 +29,33 @@ Cada entrega del proyecto vive en su propia rama:
 | Parte | Rama | Qué se hizo |
 |-------|------|-------------|
 | 1 | `parte-1` | Definición del proyecto, acuerdos de trabajo y repo |
-| 2 | `parte-2` | — |
+| 2 | `parte-2` | Proyecto con Vite, Tailwind y React Router; estructura de carpetas y layout |
 | 3 | `parte-3` | — |
 | 4 | `parte-4` | — |
 | 5 | `parte-5` | — |
 | 6 | `parte-6` | — |
 | 7 | `parte-7` | — |
 | 8 | `parte-8` | — |
+
+## Estructura
+
+```
+src/
+├── components/   piezas reutilizables (Navbar, Footer, tarjetas...)
+├── layouts/      estructura que comparten las páginas
+├── pages/        una por ruta (Home, Catalog, NotFound...)
+├── services/     llamadas a la API
+├── hooks/        custom hooks
+├── context/      estado global (sesión, carrito...)
+└── utils/        funciones de ayuda
+```
+
+## Cómo correrlo
+
+```bash
+pnpm install
+pnpm dev
+```
 
 ## Forma de trabajo
 
