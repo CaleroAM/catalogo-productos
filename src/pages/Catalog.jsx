@@ -1,8 +1,92 @@
+import { useSearchParams } from 'react-router-dom'
+import { Search } from 'lucide-react'
+import useFetch from '../hooks/useFetch'
+import { getProductos, getCategorias, POR_PAGINA } from '../services/productos'
+import ProductCard from '../components/ProductCard'
+import { Cargando, ErrorMensaje, SinResultados } from '../components/Estado'
+
+const ORDENES = [
+  { valor: '', texto: 'Relevancia' },
+  { valor: 'price-asc', texto: 'Precio: menor a mayor' },
+  { valor: 'price-desc', texto: 'Precio: mayor a menor' },
+  { valor: 'rating-desc', texto: 'Mejor calificados' },
+]
+
 export default function Catalog() {
+  // los filtros viven en la URL, así se pueden compartir o recargar
+  const [params, setParams] = useSearchParams()
+  const q = params.get('q') || ''
+  const categoria = params.get('categoria') || ''
+  const orden = params.get('orden') || ''
+  const pagina = Number(params.get('pagina')) || 1
+
+  const categorias = useFetch(getCategorias, [])
+  const { data, cargando, error } = useFetch(
+    () => getProductos({ q, categoria, orden, pagina }),
+    [q, categoria, orden, pagina]
+  )
+
+  const cambiar = (clave, valor) => {
+    const nuevos = new URLSearchParams(params)
+    if (valor) nuevos.set(clave, valor)
+    else nuevos.delete(clave)
+    if (clave !== 'pagina') nuevos.delete('pagina')
+    // la API no deja buscar y filtrar por categoría al mismo tiempo
+    if (clave === 'q' && valor) nuevos.delete('categoria')
+    if (clave === 'categoria' && valor) nuevos.delete('q')
+    setParams(nuevos)
+  }
+
+  const totalPaginas = data ? Math.ceil(data.total / POR_PAGINA) : 1
+
   return (
     <section>
       <h1 className="text-3xl font-bold">Catálogo</h1>
-      <p className="mt-2 text-slate-500">Aquí van a salir los productos (parte 3 🙂).</p>
+
+      <div className="mt-6 grid gap-3 md:grid-cols-[1fr_220px_220px]">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            cambiar('q', new FormData(e.currentTarget).get('q').trim())
+          }}
+          className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 focus-within:border-marca"
+        >
+          <Search size={18} className="text-slate-400" />
+          <input key={q} name="q" defaultValue={q} placeholder="Buscar productos..." className="flex-1 py-2.5 outline-none" />
+        </form>
+        <select value={categoria} onChange={(e) => cambiar('categoria', e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+          <option value="">Todas las categorías</option>
+          {categorias.data?.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+        </select>
+        <select value={orden} onChange={(e) => cambiar('orden', e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+          {ORDENES.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
+        </select>
+      </div>
+
+      {data && !cargando && (
+        <p className="mt-4 text-sm text-slate-500">
+          {data.total} productos {q && <>para “{q}”</>}
+        </p>
+      )}
+
+      <div className="mt-4">
+        {cargando && <Cargando texto="Cargando productos..." />}
+        {error && <ErrorMensaje error={error} />}
+        {data && !cargando && data.products.length === 0 && <SinResultados />}
+        {data && !cargando && data.products.length > 0 && (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {data.products.map((p) => <ProductCard key={p.id} producto={p} />)}
+          </div>
+        )}
+      </div>
+
+      {totalPaginas > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button disabled={pagina <= 1} onClick={() => cambiar('pagina', pagina - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Anterior</button>
+          <span className="text-sm text-slate-500">Página {pagina} de {totalPaginas}</span>
+          <button disabled={pagina >= totalPaginas} onClick={() => cambiar('pagina', pagina + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Siguiente</button>
+        </div>
+      )}
     </section>
   )
 }

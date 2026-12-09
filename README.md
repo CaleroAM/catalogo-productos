@@ -30,7 +30,7 @@ Cada entrega del proyecto vive en su propia rama:
 |-------|------|-------------|
 | 1 | `parte-1` | Definición del proyecto, acuerdos de trabajo y repo |
 | 2 | `parte-2` | Proyecto con Vite, Tailwind y React Router; estructura de carpetas y layout |
-| 3 | `parte-3` | — |
+| 3 | `parte-3` | Conexión con el backend (DummyJSON): catálogo con búsqueda, categorías, orden, paginación y detalle |
 | 4 | `parte-4` | — |
 | 5 | `parte-5` | — |
 | 6 | `parte-6` | — |
@@ -49,6 +49,23 @@ src/
 ├── context/      estado global (sesión, carrito...)
 └── utils/        funciones de ayuda
 ```
+
+## Backend
+
+Uso **[DummyJSON](https://dummyjson.com/)** como backend: es una API REST gratuita con productos, categorías y usuarios de prueba.
+
+- Todas las llamadas están en `src/services/` (`api.js` es el cliente base y `productos.js` tiene los endpoints)
+- La URL del backend se configura con la variable `VITE_API_URL` (ver `.env.example`)
+- El hook `useFetch` maneja el estado de carga y errores, y descarta respuestas viejas si cambias de filtro rápido
+- Los filtros del catálogo se guardan en la URL (`/catalogo?categoria=laptops&orden=price-asc`)
+
+| Endpoint | Para qué |
+|----------|----------|
+| `GET /products` | Lista con paginación y orden |
+| `GET /products/search?q=` | Búsqueda |
+| `GET /products/category/:slug` | Por categoría |
+| `GET /products/categories` | Lista de categorías |
+| `GET /products/:id` | Detalle |
 
 ## Cómo correrlo
 
