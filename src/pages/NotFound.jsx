@@ -1,6 +1,8 @@
+import useTitulo from '../hooks/useTitulo'
 import { Link } from 'react-router-dom'
 
 export default function NotFound() {
+  useTitulo('Página no encontrada')
   return (
     <section className="py-20 text-center">
       <p className="text-7xl font-bold text-marca">404</p>

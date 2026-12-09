@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -12,6 +13,7 @@ import Campo from '../components/Campo'
 import { ErrorMensaje } from '../components/Estado'
 
 export default function Checkout() {
+  useTitulo('Finalizar compra')
   const { usuario, token } = useAuth()
   const { carrito, total, dispatch } = useTienda()
   const [pedido, setPedido] = useState(null)

@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import useDebounce from '../hooks/useDebounce'
 import { useSearchParams } from 'react-router-dom'
@@ -16,6 +17,7 @@ const ORDENES = [
 ]
 
 export default function Catalog() {
+  useTitulo('Catálogo')
   // los filtros viven en la URL, así se pueden compartir o recargar
   const [params, setParams] = useSearchParams()
   const q = params.get('q') || ''

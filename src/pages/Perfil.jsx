@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { Mail, Phone, MapPin, Briefcase } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import useFetch from '../hooks/useFetch'
@@ -6,6 +7,7 @@ import { precio } from '../utils/formato'
 import { Cargando, ErrorMensaje } from '../components/Estado'
 
 export default function Perfil() {
+  useTitulo('Mi perfil')
   const { usuario, token } = useAuth()
   // estos pedidos vienen de una ruta del backend que también pide el token
   const pedidos = useFetch(() => getPedidos(usuario.id, token), [usuario.id])

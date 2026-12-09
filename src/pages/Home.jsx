@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { Link } from 'react-router-dom'
 import useFetch from '../hooks/useFetch'
 import { getDestacados } from '../services/productos'
@@ -5,6 +6,7 @@ import ProductCard from '../components/ProductCard'
 import { Cargando, ErrorMensaje } from '../components/Estado'
 
 export default function Home() {
+  useTitulo()
   const { data, cargando, error, reintentar } = useFetch(getDestacados, [])
 
   return (

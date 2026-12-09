@@ -4,6 +4,16 @@ Proyecto final del Course Frontend de DEV.F.
 
 **Vitrina** es un catálogo de productos en línea donde puedes explorar productos por categoría, buscarlos, ver su detalle y guardar tus favoritos y un carrito cuando inicias sesión.
 
+🔗 **Demo:** _se agrega al desplegar en Vercel_
+
+### Cómo probarla
+
+1. Entra al catálogo, busca algo (por ejemplo "watch") o filtra por categoría
+2. Abre un producto y dale ❤️ o "Agregar al carrito": te va a pedir iniciar sesión
+3. Entra con el usuario de prueba **emilys** / **emilyspass**
+4. Revisa tu perfil (con tus pedidos anteriores), tus favoritos y tu carrito
+5. Finaliza la compra: el formulario te avisa si algo está mal escrito
+
 ## ¿Qué va a tener?
 
 - 🏠 Página de inicio con productos destacados
@@ -11,7 +21,7 @@ Proyecto final del Course Frontend de DEV.F.
 - 📄 Detalle de cada producto (fotos, descripción, reseñas, stock)
 - 🔐 Inicio de sesión y rutas protegidas (perfil, favoritos y carrito)
 - ✅ Formularios validados con Zod y mensajes de error claros
-- 🚀 Desplegado en Vercel
+- 🚀 Desplegado en Vercel con CI en GitHub Actions
 
 ## Tecnologías
 
@@ -35,7 +45,7 @@ Cada entrega del proyecto vive en su propia rama:
 | 5 | `parte-5` | Validaciones con Zod (formularios y respuestas de la API) y manejo de errores |
 | 6 | `parte-6` | Optimización: lazy loading de páginas, memo, useMemo, useCallback, búsqueda con debounce y caché ([detalles](docs/optimizacion.md)) |
 | 7 | `parte-7` | CI con GitHub Actions y configuración para desplegar en Vercel ([detalles](docs/despliegue.md)) |
-| 8 | `parte-8` | — |
+| 8 | `parte-8` | Revisión final: favicon, metadatos, títulos por página, ajustes para celular y README final |
 
 ## Estructura
 
@@ -100,6 +110,17 @@ Uso **[DummyJSON](https://dummyjson.com/)** como backend: es una API REST gratui
 pnpm install
 pnpm dev
 ```
+
+## Checklist de la entrega final
+
+- [x] Repositorio con descripción y acuerdos de trabajo
+- [x] Proyecto con Vite y estructura de carpetas
+- [x] Comunicación con el backend (DummyJSON)
+- [x] Rutas protegidas en el front y validación del token en el backend
+- [x] Validaciones con Zod y manejo de errores
+- [x] Optimización con lazy, memo, useMemo y useCallback
+- [x] CI con GitHub Actions y configuración de Vercel
+- [ ] Link público en Vercel
 
 ## Forma de trabajo
 

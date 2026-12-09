@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -8,6 +9,7 @@ import { loginSchema } from '../schemas/formularios'
 import Campo from '../components/Campo'
 
 export default function Login() {
+  useTitulo('Iniciar sesión')
   const { login, usuario } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

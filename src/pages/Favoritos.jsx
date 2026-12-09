@@ -1,8 +1,10 @@
+import useTitulo from '../hooks/useTitulo'
 import { useTienda } from '../context/TiendaContext'
 import ProductCard from '../components/ProductCard'
 import { SinResultados } from '../components/Estado'
 
 export default function Favoritos() {
+  useTitulo('Favoritos')
   const { favoritos } = useTienda()
   return (
     <section>

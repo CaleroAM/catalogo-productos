@@ -23,12 +23,16 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+      <nav className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4">
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-marca">
           <ShoppingBag size={24} /> Vitrina
         </Link>
         <div className="flex gap-1">
-          {enlaces.map((e) => <NavLink key={e.to} to={e.to} end className={claseLink}>{e.texto}</NavLink>)}
+          {enlaces.map((e) => (
+            <NavLink key={e.to} to={e.to} end className={(estado) => `${claseLink(estado)} ${e.to === '/' ? 'hidden sm:block' : ''}`}>
+              {e.texto}
+            </NavLink>
+          ))}
         </div>
 
         <div className="ml-auto flex items-center gap-1">

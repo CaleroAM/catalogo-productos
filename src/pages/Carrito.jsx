@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { Link } from 'react-router-dom'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { useTienda } from '../context/TiendaContext'
@@ -5,6 +6,7 @@ import { precio, precioConDescuento } from '../utils/formato'
 import { SinResultados } from '../components/Estado'
 
 export default function Carrito() {
+  useTitulo('Carrito')
   const { carrito, total, dispatch } = useTienda()
   const cambiar = (id, cantidad) => dispatch({ type: 'cambiar_cantidad', payload: { id, cantidad } })
 

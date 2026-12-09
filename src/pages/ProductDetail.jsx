@@ -1,3 +1,4 @@
+import useTitulo from '../hooks/useTitulo'
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Star, Truck, ShieldCheck, Heart, ShoppingCart } from 'lucide-react'
@@ -12,6 +13,7 @@ export default function ProductDetail() {
   const { id } = useParams()
   const { data: p, cargando, error, reintentar } = useFetch(() => getProducto(id), [id])
   const [foto, setFoto] = useState(0)
+  useTitulo(p?.title)
   const { usuario } = useAuth()
   const { idsFavoritos, carrito, dispatch } = useTienda()
   const navigate = useNavigate()
